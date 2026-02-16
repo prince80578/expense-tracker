@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Personal Finance Manager</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>💰 ExpenseTracker</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <button class="btn btn-primary" id="addExpenseBtn">
+                        + Add Expense
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Dashboard Cards -->
+            <section class="dashboard">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Total Expenses</h3>
+                            <span class="card-icon">💳</span>
+                        </div>
+                        <div class="card-value" id="totalExpenses">₹0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Today's Expenses</h3>
+                            <span class="card-icon">📅</span>
+                        </div>
+                        <div class="card-value" id="todayExpenses">₹0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>This Month</h3>
+                            <span class="card-icon">📊</span>
+                        </div>
+                        <div class="card-value" id="monthExpenses">₹0</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Budget Left</h3>
+                            <span class="card-icon">🎯</span>
+                        </div>
+                        <div class="card-value" id="budgetLeft">₹0</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Monthly Expenses</h3>
+                        <canvas id="monthlyChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Category Distribution</h3>
+                        <canvas id="categoryChart" width="300" height="300"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filters and Search -->
+            <section class="filters-section">
+                <div class="filters-container">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search expenses...">
+                    </div>
+                    <div class="filter-group">
+                        <select id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="Food">Food</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Rent">Rent</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Medical">Medical</option>
+                            <option value="Others">Others</option>
+                        </select>
+                        <select id="monthFilter">
+                            <option value="">All Months</option>
+                        </select>
+                        <input type="date" id="dateFromFilter">
+                        <input type="date" id="dateToFilter">
+                    </div>
+                    <div class="sort-group">
+                        <select id="sortBy">
+                            <option value="date-desc">Latest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="amount-desc">Highest Amount</option>
+                            <option value="amount-asc">Lowest Amount</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Expenses List -->
+            <section class="expenses-section">
+                <div class="expenses-header">
+                    <h2>Recent Expenses</h2>
+                    <div class="expenses-actions">
+                        <button class="btn btn-secondary" id="exportBtn">Export CSV</button>
+                        <button class="btn btn-danger" id="resetBtn">Reset All</button>
+                    </div>
+                </div>
+                <div class="expenses-list" id="expensesList">
+                    <!-- Expenses will be dynamically loaded here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Add/Edit Expense Modal -->
+    <div class="modal" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Expense</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <form id="expenseForm">
+                <div class="form-group">
+                    <label for="expenseTitle">Title *</label>
+                    <input type="text" id="expenseTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseAmount">Amount (₹) *</label>
+                    <input type="number" id="expenseAmount" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseCategory">Category *</label>
+                    <select id="expenseCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="Food">🍽️ Food</option>
+                        <option value="Travel">✈️ Travel</option>
+                        <option value="Rent">🏠 Rent</option>
+                        <option value="Shopping">🛍️ Shopping</option>
+                        <option value="Entertainment">🎬 Entertainment</option>
+                        <option value="Medical">🏥 Medical</option>
+                        <option value="Others">📝 Others</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expenseDate">Date *</label>
+                    <input type="date" id="expenseDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseNote">Note (Optional)</label>
+                    <textarea id="expenseNote" rows="3" placeholder="Add a note..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div class="modal" id="budgetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Set Monthly Budget</h2>
+                <button class="modal-close" id="budgetModalClose">&times;</button>
+            </div>
+            <form id="budgetForm">
+                <div class="form-group">
+                    <label for="monthlyBudget">Monthly Budget (₹)</label>
+                    <input type="number" id="monthlyBudget" step="0.01" min="0" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="budgetCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Set Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section class="about-section" id="aboutSection">
+        <div class="container">
+            <div class="about-content">
+                <h2>About This Project</h2>
+                <div class="about-grid">
+                    <div class="about-card">
+                        <h3>Problem Statement</h3>
+                        <p>Many people struggle to track their daily expenses and understand their spending patterns. This leads to poor financial decisions and budget overruns.</p>
+                    </div>
+                    <div class="about-card">
+                        <h3>Solution</h3>
+                        <p>A comprehensive expense tracker that helps users log expenses, visualize spending patterns, and make informed financial decisions through interactive charts and filters.</p>
+                    </div>
+                    <div class="about-card">
+                        <h3>Key Features</h3>
+                        <ul>
+                            <li>Real-time expense tracking</li>
+                            <li>Interactive charts and analytics</li>
+                            <li>Advanced filtering and search</li>
+                            <li>Budget management</li>
+                            <li>Data export capabilities</li>
+                            <li>Dark/Light theme support</li>
+                        </ul>
+                    </div>
+                    <div class="about-card">
+                        <h3>Technologies Used</h3>
+                        <ul>
+                            <li>HTML5 (Semantic Structure)</li>
+                            <li>CSS3 (Flexbox, Grid, Animations)</li>
+                            <li>Vanilla JavaScript (ES6+)</li>
+                            <li>LocalStorage (Data Persistence)</li>
+                            <li>Canvas API (Custom Charts)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2026 ExpenseTracker. Built by <strong>Prince Kumar Ray</strong></p>
+                    <p>A professional expense management solution</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#aboutSection">About Project</a>
+                    <a href="#" id="setBudgetBtn">Set Budget</a>
+                    <a href="https://github.com/princekumarray/expense-tracker" target="_blank">GitHub Repository</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/chart.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
